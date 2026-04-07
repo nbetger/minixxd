@@ -1,8 +1,4 @@
-use std::fs;
-
-pub fn print_hexdump(file: &str) {
-    let data: Vec<u8> = fs::read(file).unwrap();
-
+pub fn print_hexdump(data: &[u8]) {
     let mut offset = 0;
     let mut byte_count = 16;
 
