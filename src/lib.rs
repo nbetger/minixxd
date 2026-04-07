@@ -21,7 +21,19 @@ pub fn print_hexdump(data: &[u8]) {
 
             print!("{:02x}", &bytes[i]);
         }
-        println!();
+
+        let ascii: String = bytes
+            .iter()
+            .map(|&b| {
+                if b.is_ascii_graphic() || b == b' ' {
+                    b as char
+                } else {
+                    '.'
+                }
+            })
+            .collect();
+
+        println!("\t{ascii}");
 
         offset += byte_count;
     }
