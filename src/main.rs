@@ -12,7 +12,7 @@ fn main() {
 }
 
 fn run(config: Config) -> Result<(), Box<dyn Error>> {
-    let data: Vec<u8> = fs::read(config.file_path)?;
+    let data: Vec<u8> = fs::read(config.path)?;
     print_hexdump(&data);
     Ok(())
 }
@@ -20,5 +20,6 @@ fn run(config: Config) -> Result<(), Box<dyn Error>> {
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
 struct Config {
-    file_path: String,
+    /// Path of the file to read
+    path: String,
 }
