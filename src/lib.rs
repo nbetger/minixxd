@@ -13,13 +13,14 @@ pub fn print_hexdump(data: &[u8]) {
 
         let bytes = &data[offset..offset + byte_count];
 
-        print!("{:08x}:", offset);
+        let mut hex = String::new();
+
         for i in 0..bytes.len() {
             if i % 2 == 0 {
-                print!(" ");
+                hex.push(' ');
             }
 
-            print!("{:02x}", &bytes[i]);
+            hex.push_str(&format!("{:02x}", &bytes[i]));
         }
 
         let ascii: String = bytes
@@ -33,7 +34,7 @@ pub fn print_hexdump(data: &[u8]) {
             })
             .collect();
 
-        println!("\t{ascii}");
+        println!("{:08x}:{:<42}{}", offset, hex, ascii);
 
         offset += byte_count;
     }
