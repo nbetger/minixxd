@@ -15,6 +15,12 @@ impl Hexdump {
         let mut offset = 0;
         let mut byte_count = 16;
 
+        let data = if self.opts.len < data.len() {
+            &data[0..self.opts.len]
+        } else {
+            data
+        };
+
         let mut out = String::new();
 
         loop {
