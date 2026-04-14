@@ -1,41 +1,57 @@
-pub fn print_hexdump(data: &[u8]) {
-    let mut offset = 0;
-    let mut byte_count = 16;
+pub struct HexdumpOpts {
+    pub len: usize,
+}
 
-    loop {
-        if data.len() == offset {
-            break;
-        }
+pub struct Hexdump {
+    opts: HexdumpOpts,
+}
 
-        if data.len() < offset + byte_count {
-            byte_count = data.len() - offset;
-        }
+impl Hexdump {
+    pub fn new(opts: HexdumpOpts) -> Self {
+        Self { opts }
+    }
 
-        let bytes = &data[offset..offset + byte_count];
+    pub fn format(&self, data: &[u8]) -> String {
+        let mut offset = 0;
+        let mut byte_count = 16;
 
-        let mut hex = String::new();
+        let mut out = String::new();
 
-        for i in 0..bytes.len() {
-            if i % 2 == 0 {
-                hex.push(' ');
+        loop {
+            if data.len() == offset {
+                return out;
             }
 
-            hex.push_str(&format!("{:02x}", &bytes[i]));
-        }
+            if data.len() < offset + byte_count {
+                byte_count = data.len() - offset;
+            }
 
-        let ascii: String = bytes
-            .iter()
-            .map(|&b| {
-                if b.is_ascii_graphic() || b == b' ' {
-                    b as char
-                } else {
-                    '.'
+            let bytes = &data[offset..offset + byte_count];
+
+            let mut hex = String::new();
+
+            for i in 0..bytes.len() {
+                if i % 2 == 0 {
+                    hex.push(' ');
                 }
-            })
-            .collect();
 
-        println!("{:08x}:{:<42}{}", offset, hex, ascii);
+                hex.push_str(&format!("{:02x}", &bytes[i]));
+            }
 
-        offset += byte_count;
+            let ascii: String = bytes
+                .iter()
+                .map(|&b| {
+                    if b.is_ascii_graphic() || b == b' ' {
+                        b as char
+                    } else {
+                        '.'
+                    }
+                })
+                .collect();
+
+            out.push_str(&format!("{:08x}:{:<42}{}\n", offset, hex, ascii));
+
+            offset += byte_count;
+        }
     }
 }

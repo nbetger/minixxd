@@ -1,5 +1,5 @@
 use clap::Parser;
-use minixxd::print_hexdump;
+use minixxd::{Hexdump, HexdumpOpts};
 use std::{error::Error, fs, process};
 
 fn main() {
@@ -13,13 +13,22 @@ fn main() {
 
 fn run(config: Config) -> Result<(), Box<dyn Error>> {
     let data: Vec<u8> = fs::read(config.path)?;
-    print_hexdump(&data);
+
+    let opts = HexdumpOpts { len: config.len };
+    let dump = Hexdump::new(opts);
+
+    let out = dump.format(&data);
+    print!("{out}");
     Ok(())
 }
 
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
 struct Config {
+    /// Stop after writing <len> bytes
+    #[arg(short, long, default_value = "0")]
+    len: usize,
+
     /// Path of the file to read
     path: String,
 }
