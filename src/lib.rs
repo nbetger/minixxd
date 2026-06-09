@@ -1,6 +1,7 @@
 pub struct HexdumpOpts {
     pub len: Option<usize>,
     pub uppercase: bool,
+    pub groupsize: usize,
 }
 
 pub struct Hexdump {
@@ -40,7 +41,7 @@ impl Hexdump {
             let mut hex = String::new();
 
             for i in 0..bytes.len() {
-                if i % 2 == 0 {
+                if i != 0 && self.opts.groupsize != 0 && i % self.opts.groupsize == 0 {
                     hex.push(' ');
                 }
 
@@ -64,7 +65,7 @@ impl Hexdump {
                 })
                 .collect();
 
-            out.push_str(&format!("{:08x}:{:<42}{}\n", offset, hex, ascii));
+            out.push_str(&format!("{:08x}: {:<41}{}\n", offset, hex, ascii));
 
             offset += byte_count;
         }

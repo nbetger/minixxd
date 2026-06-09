@@ -17,6 +17,7 @@ fn run(config: Config) -> Result<(), Box<dyn Error>> {
     let opts = HexdumpOpts {
         len: config.len,
         uppercase: config.uppercase,
+        groupsize: config.groupsize,
     };
     let dump = Hexdump::new(opts);
 
@@ -38,4 +39,7 @@ struct Config {
     /// Display letters in uppercase
     #[arg(short, default_value_t = false)]
     uppercase: bool,
+
+    #[arg(short, long, default_value_t = 2)]
+    groupsize: usize,
 }
