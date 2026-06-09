@@ -1,5 +1,6 @@
 pub struct HexdumpOpts {
     pub len: Option<usize>,
+    pub uppercase: bool,
 }
 
 pub struct Hexdump {
@@ -43,7 +44,13 @@ impl Hexdump {
                     hex.push(' ');
                 }
 
-                hex.push_str(&format!("{:02x}", &bytes[i]));
+                let byte = if self.opts.uppercase {
+                    &format!("{:02X}", &bytes[i])
+                } else {
+                    &format!("{:02x}", &bytes[i])
+                };
+
+                hex.push_str(byte);
             }
 
             let ascii: String = bytes

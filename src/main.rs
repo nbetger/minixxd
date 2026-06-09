@@ -14,7 +14,10 @@ fn main() {
 fn run(config: Config) -> Result<(), Box<dyn Error>> {
     let data: Vec<u8> = fs::read(config.path)?;
 
-    let opts = HexdumpOpts { len: config.len };
+    let opts = HexdumpOpts {
+        len: config.len,
+        uppercase: config.uppercase,
+    };
     let dump = Hexdump::new(opts);
 
     let out = dump.format(&data);
@@ -31,4 +34,8 @@ struct Config {
 
     /// Path of the file to read
     path: String,
+
+    /// Display letters in uppercase
+    #[arg(short, default_value_t = false)]
+    uppercase: bool,
 }
