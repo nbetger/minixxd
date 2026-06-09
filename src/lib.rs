@@ -1,5 +1,5 @@
 pub struct HexdumpOpts {
-    pub len: usize,
+    pub len: Option<usize>,
 }
 
 pub struct Hexdump {
@@ -15,8 +15,10 @@ impl Hexdump {
         let mut offset = 0;
         let mut byte_count = 16;
 
-        let data = if self.opts.len < data.len() {
-            &data[0..self.opts.len]
+        let len = self.opts.len.unwrap_or(data.len());
+
+        let data = if len < data.len() {
+            &data[0..len]
         } else {
             data
         };

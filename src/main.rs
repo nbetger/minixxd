@@ -26,8 +26,8 @@ fn run(config: Config) -> Result<(), Box<dyn Error>> {
 #[command(version, about, long_about = None)]
 struct Config {
     /// Stop after writing <len> bytes
-    #[arg(short, long, default_value = "0")]
-    len: usize,
+    #[arg(short, long)]
+    len: Option<usize>,
 
     /// Path of the file to read
     path: String,
