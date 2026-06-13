@@ -2,6 +2,7 @@ pub struct HexdumpOpts {
     pub len: Option<usize>,
     pub uppercase: bool,
     pub groupsize: usize,
+    pub show_decimal_offset: bool,
 }
 
 pub struct Hexdump {
@@ -65,7 +66,13 @@ impl Hexdump {
                 })
                 .collect();
 
-            out.push_str(&format!("{:08x}: {:<41}{}\n", offset, hex, ascii));
+            let offset_str = if self.opts.show_decimal_offset {
+                &format!("{:08}", offset)
+            } else {
+                &format!("{:08x}", offset)
+            };
+
+            out.push_str(&format!("{}: {:<41}{}\n", offset_str, hex, ascii));
 
             offset += byte_count;
         }

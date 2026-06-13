@@ -18,7 +18,9 @@ fn run(config: Config) -> Result<(), Box<dyn Error>> {
         len: config.len,
         uppercase: config.uppercase,
         groupsize: config.groupsize,
+        show_decimal_offset: config.show_decimal_offset,
     };
+
     let dump = Hexdump::new(opts);
 
     let out = dump.format(&data);
@@ -29,17 +31,22 @@ fn run(config: Config) -> Result<(), Box<dyn Error>> {
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
 struct Config {
+    /// Path of the file to read
+    path: String,
+
     /// Stop after writing <len> bytes
     #[arg(short, long)]
     len: Option<usize>,
 
-    /// Path of the file to read
-    path: String,
+    /// Show offset in decimal
+    #[arg(short = 'd', default_value_t = false)]
+    show_decimal_offset: bool,
 
     /// Display letters in uppercase
     #[arg(short, default_value_t = false)]
     uppercase: bool,
 
+    /// Number of bytes per column
     #[arg(short, long, default_value_t = 2)]
     groupsize: usize,
 }
