@@ -1,6 +1,11 @@
 use clap::Parser;
 use minixxd::{Hexdump, HexdumpOpts};
-use std::{error::Error, fs, process};
+use std::{
+    error::Error,
+    fs::{self, File},
+    io::Write,
+    process,
+};
 
 fn main() {
     let config = Config::parse();
@@ -24,7 +29,14 @@ fn run(config: Config) -> Result<(), Box<dyn Error>> {
     let dump = Hexdump::new(opts);
 
     let out = dump.format(&data);
-    print!("{out}");
+
+    if let Some(out_path) = &config.out_path {
+        let mut file = File::create(out_path)?;
+        file.write_all(out.as_bytes())?
+    } else {
+        print!("{out}");
+    }
+
     Ok(())
 }
 
@@ -33,6 +45,9 @@ fn run(config: Config) -> Result<(), Box<dyn Error>> {
 struct Config {
     /// Path of the file to read
     path: String,
+
+    /// Output path
+    out_path: Option<String>,
 
     /// Stop after writing <len> bytes
     #[arg(short, long)]
