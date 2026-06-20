@@ -3,7 +3,7 @@ use minixxd::{Hexdump, HexdumpOpts};
 use std::{
     error::Error,
     fs::{self, File},
-    io::Write,
+    io::{self, Read, Write},
     process,
 };
 
@@ -17,7 +17,14 @@ fn main() {
 }
 
 fn run(config: Config) -> Result<(), Box<dyn Error>> {
-    let data: Vec<u8> = fs::read(config.path)?;
+    let data = match &config.path {
+        Some(path) if path != "-" => fs::read(path)?,
+        _ => {
+            let mut data = Vec::new();
+            io::stdin().read_to_end(&mut data)?;
+            data
+        }
+    };
 
     let opts = HexdumpOpts {
         len: config.len,
@@ -32,7 +39,7 @@ fn run(config: Config) -> Result<(), Box<dyn Error>> {
 
     if let Some(out_path) = &config.out_path {
         let mut file = File::create(out_path)?;
-        file.write_all(out.as_bytes())?
+        file.write_all(out.as_bytes())?;
     } else {
         print!("{out}");
     }
@@ -44,7 +51,7 @@ fn run(config: Config) -> Result<(), Box<dyn Error>> {
 #[command(version, about, long_about = None)]
 struct Config {
     /// Path of the file to read
-    path: String,
+    path: Option<String>,
 
     /// Output path
     out_path: Option<String>,
