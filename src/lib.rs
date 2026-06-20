@@ -3,6 +3,7 @@ pub struct HexdumpOpts {
     pub uppercase: bool,
     pub groupsize: usize,
     pub show_decimal_offset: bool,
+    pub cols: u8,
 }
 
 pub struct Hexdump {
@@ -17,6 +18,10 @@ impl Hexdump {
     pub fn format(&self, data: &[u8]) -> String {
         let mut offset = 0;
         let mut byte_count = 16;
+
+        if self.opts.cols != 0 {
+            byte_count = self.opts.cols as usize;
+        }
 
         let len = self.opts.len.unwrap_or(data.len());
 
