@@ -32,6 +32,7 @@ fn run(config: Config) -> Result<(), Box<dyn Error>> {
         groupsize: config.groupsize,
         show_decimal_offset: config.show_decimal_offset,
         cols: config.cols,
+        plain: config.plain,
     };
 
     let dump = Hexdump::new(opts);
@@ -79,4 +80,8 @@ struct Config {
     /// Format <cols> bytes per line
     #[arg(short, long, default_value_t = 16)]
     cols: u8,
+
+    /// Omit offset and ASCII
+    #[arg(short, long, default_value_t = false)]
+    plain: bool,
 }

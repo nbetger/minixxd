@@ -4,6 +4,7 @@ pub struct HexdumpOpts {
     pub groupsize: usize,
     pub show_decimal_offset: bool,
     pub cols: u8,
+    pub plain: bool,
 }
 
 pub struct Hexdump {
@@ -17,7 +18,11 @@ impl Hexdump {
 
     pub fn format(&self, data: &[u8]) -> String {
         let mut offset = 0;
-        let mut byte_count = 16;
+        let mut byte_count = if self.opts.cols != 0 {
+            self.opts.cols as usize
+        } else {
+            16
+        };
 
         if self.opts.cols != 0 {
             byte_count = self.opts.cols as usize;
@@ -44,11 +49,15 @@ impl Hexdump {
 
             let bytes = &data[offset..offset + byte_count];
 
-            let offset_str = self.format_offset(offset);
             let hex = self.format_hex(bytes);
-            let ascii = self.format_ascii(bytes);
+            if self.opts.plain {
+                out.push_str(&format!("{}\n", hex));
+            } else {
+                let offset_str = self.format_offset(offset);
+                let ascii = self.format_ascii(bytes);
 
-            out.push_str(&format!("{}: {:<41}{}\n", offset_str, hex, ascii));
+                out.push_str(&format!("{}: {:<41}{}\n", offset_str, hex, ascii));
+            }
 
             offset += byte_count;
         }
@@ -58,7 +67,11 @@ impl Hexdump {
         let mut hex = String::new();
 
         for i in 0..bytes.len() {
-            if i != 0 && self.opts.groupsize != 0 && i % self.opts.groupsize == 0 {
+            if i != 0
+                && self.opts.groupsize != 0
+                && i % self.opts.groupsize == 0
+                && self.opts.plain == false
+            {
                 hex.push(' ');
             }
 
