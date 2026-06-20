@@ -37,11 +37,14 @@ fn run(config: Config) -> Result<(), Box<dyn Error>> {
 
     let out = dump.format(&data);
 
-    if let Some(out_path) = &config.out_path {
-        let mut file = File::create(out_path)?;
-        file.write_all(out.as_bytes())?;
-    } else {
-        print!("{out}");
+    match &config.out_path {
+        Some(out_path) if out_path != "-" => {
+            let mut file = File::create(out_path)?;
+            file.write_all(out.as_bytes())?;
+        }
+        _ => {
+            print!("{out}")
+        }
     }
 
     Ok(())
